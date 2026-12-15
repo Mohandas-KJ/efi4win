@@ -24,6 +24,6 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                 name: efi4win-windows-x64
-                path: build/Release/ef4iwin.exe
+                path: build/Release/efi4win.exe
                 if-no-files-found: error
                 retention-days: 14
