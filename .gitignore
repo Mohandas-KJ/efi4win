@@ -1,0 +1,32 @@
+# Build directories
+build/
+out/
+ai/
+cmake-build-*/
+
+# MSVC / Visual Studio artifacts
+.vs/
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+*.dll
+*.suo
+*.user
+*.sln
+*.vcxproj*
+*.filters
+
+# CTest / CMake generated files
+Testing/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+
+# Editor / OS
+.DS_Store
+Thumbs.db
