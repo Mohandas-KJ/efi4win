@@ -21,7 +21,7 @@ jobs:
               run: cmake --build build --config Release
 
             - name: Publish artifact
-              uses: actions/upload-arctifact@v4
+              uses: actions/upload-artifact@v4
               with:
                 name: efi4win-windows-x64
                 path: build/Release/ef4iwin.exe
