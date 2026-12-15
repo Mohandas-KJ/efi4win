@@ -1,0 +1,29 @@
+name: efi4win Build Script
+
+on:
+    push: 
+        branches: 
+            - main
+
+jobs:
+    build:
+        name: build efi4win
+        runs-on: windows-2022
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@4
+
+            - name: Configure CMake
+              run: cmake -S . -B build -A x64
+
+            - name: Build CMake and File
+              run: cmake --build build --config Release
+
+            - name: Publish artifact
+              uses: actions/upload-arctifact@4
+              with:
+                name: efi4win-windows-x64
+                path: build/Release/ef4iwin.exe
+                if-no-files-found: error
+                retention-days: 14
