@@ -456,6 +456,47 @@ bool efi_read_u16_le(const uint8_t *data, size_t size, uint16_t *out)
     return true;
 }
 
+bool efi_encode_u16_le(uint16_t value, uint8_t *out, size_t size)
+{
+    if (out == NULL || size < 2u) {
+        return false;
+    }
+    out[0] = (uint8_t)(value & 0xFFu);
+    out[1] = (uint8_t)((value >> 8) & 0xFFu);
+    return true;
+}
+
+bool efi_parse_boot_id_hex(const char *str, uint16_t *out_id)
+{
+    if (str == NULL || out_id == NULL) {
+        return false;
+    }
+
+    uint16_t value = 0u;
+    size_t i = 0u;
+    for (; i < 4u; ++i) {
+        char c = str[i];
+        uint16_t digit = 0u;
+        if (c >= '0' && c <= '9') {
+            digit = (uint16_t)(c - '0');
+        } else if (c >= 'a' && c <= 'f') {
+            digit = (uint16_t)(c - 'a' + 10);
+        } else if (c >= 'A' && c <= 'F') {
+            digit = (uint16_t)(c - 'A' + 10);
+        } else {
+            return false;
+        }
+        value = (uint16_t)((value << 4) | digit);
+    }
+
+    if (str[4] != '\0') {
+        return false;
+    }
+
+    *out_id = value;
+    return true;
+}
+
 efi_parse_status_t efi_parse_boot_order(
     const uint8_t *data,
     size_t size,

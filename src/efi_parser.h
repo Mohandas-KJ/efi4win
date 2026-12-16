@@ -36,6 +36,12 @@ typedef struct efi_load_option {
 /* Reads a 2-byte little-endian unsigned integer from an exact 2-byte buffer. */
 bool efi_read_u16_le(const uint8_t *data, size_t size, uint16_t *out);
 
+/* Encodes a 16-bit unsigned integer into a 2-byte little-endian buffer. */
+bool efi_encode_u16_le(uint16_t value, uint8_t *out, size_t size);
+
+/* Parses a strict 4-digit hexadecimal boot identifier (XXXX) into uint16_t. */
+bool efi_parse_boot_id_hex(const char *str, uint16_t *out_id);
+
 /* Parses a UEFI BootOrder byte buffer (array of little-endian UINT16 IDs). */
 efi_parse_status_t efi_parse_boot_order(
     const uint8_t *data,

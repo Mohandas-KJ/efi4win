@@ -13,8 +13,10 @@ typedef enum boot_status {
     BOOT_ERR_INVALID_ARG,
     BOOT_ERR_NOT_UEFI,
     BOOT_ERR_PERMISSION,
+    BOOT_ERR_NOT_FOUND,
     BOOT_ERR_FIRMWARE,
     BOOT_ERR_INVALID_DATA,
+    BOOT_ERR_VERIFY_FAILED,
     BOOT_ERR_OUT_OF_MEMORY
 } boot_status_t;
 
@@ -60,6 +62,13 @@ typedef struct boot_error {
 
 /* Reads UEFI boot state (BootCurrent, BootNext, BootOrder, and referenced Boot#### entries). */
 boot_status_t boot_manager_get_state(boot_state_t *out_state, boot_error_t *out_err);
+
+/* Validates Boot####, sets BootNext without altering BootOrder, and reloads verified state. */
+boot_status_t boot_manager_set_boot_next(
+    uint16_t target_id,
+    boot_state_t *out_state,
+    boot_error_t *out_err
+);
 
 /* Releases all resources owned by a boot_state_t structure. */
 void boot_manager_free_state(boot_state_t *state);

@@ -8,12 +8,14 @@
 
 typedef enum cli_action {
     CLI_ACTION_LIST = 0,
+    CLI_ACTION_SET_BOOTNEXT,
     CLI_ACTION_HELP,
     CLI_ACTION_ERROR
 } cli_action_t;
 
 typedef struct cli_options {
     cli_action_t action;
+    uint16_t boot_next_id;
     char error_message[128];
 } cli_options_t;
 

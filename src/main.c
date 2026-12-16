@@ -27,7 +27,14 @@ int main(int argc, char *argv[])
 
     boot_state_t state = {0};
     boot_error_t err = {0};
-    boot_status_t status = boot_manager_get_state(&state, &err);
+    boot_status_t status = BOOT_OK;
+
+    if (opts.action == CLI_ACTION_SET_BOOTNEXT) {
+        status = boot_manager_set_boot_next(opts.boot_next_id, &state, &err);
+    } else {
+        status = boot_manager_get_state(&state, &err);
+    }
+
     if (status != BOOT_OK) {
         cli_print_error(&err, stderr);
         return 1;

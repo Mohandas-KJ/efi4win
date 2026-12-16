@@ -7,6 +7,12 @@
 
 #define EFI_GLOBAL_VARIABLE_GUID_W L"{8BE4DF61-93CA-11D2-AA0D-00E098032B8C}"
 
+#define FW_ATTR_NON_VOLATILE       0x00000001u
+#define FW_ATTR_BOOTSERVICE_ACCESS 0x00000002u
+#define FW_ATTR_RUNTIME_ACCESS     0x00000004u
+#define FW_ATTR_DEFAULT_BOOT_VAR \
+    (FW_ATTR_NON_VOLATILE | FW_ATTR_BOOTSERVICE_ACCESS | FW_ATTR_RUNTIME_ACCESS)
+
 typedef enum fw_firmware_type {
     FW_FIRMWARE_UNKNOWN = 0,
     FW_FIRMWARE_BIOS,
@@ -44,6 +50,15 @@ fw_status_t fw_enable_system_env_privilege(uint32_t *out_win32_err);
 fw_status_t fw_read_global_variable(
     const wchar_t *name,
     fw_variable_t *out_var,
+    uint32_t *out_win32_err
+);
+
+/* Writes a non-empty UEFI global variable using SetFirmwareEnvironmentVariableExW(). */
+fw_status_t fw_write_global_variable(
+    const wchar_t *name,
+    const uint8_t *data,
+    size_t size,
+    uint32_t attributes,
     uint32_t *out_win32_err
 );
 

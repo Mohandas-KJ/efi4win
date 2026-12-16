@@ -206,6 +206,48 @@ fw_status_t fw_read_global_variable(
     }
 }
 
+fw_status_t fw_write_global_variable(
+    const wchar_t *name,
+    const uint8_t *data,
+    size_t size,
+    uint32_t attributes,
+    uint32_t *out_win32_err
+)
+{
+    if (name == NULL || name[0] == L'\0' || data == NULL ||
+        size == 0u || size > FW_MAX_BUFFER_SIZE) {
+        set_win32_err(out_win32_err, ERROR_INVALID_PARAMETER);
+        return FW_ERR_INVALID_ARG;
+    }
+
+    set_win32_err(out_win32_err, ERROR_SUCCESS);
+
+    uint8_t *payload = malloc(size);
+    if (payload == NULL) {
+        set_win32_err(out_win32_err, ERROR_OUTOFMEMORY);
+        return FW_ERR_OUT_OF_MEMORY;
+    }
+    memcpy(payload, data, size);
+
+    SetLastError(ERROR_SUCCESS);
+    BOOL ok = SetFirmwareEnvironmentVariableExW(
+        name,
+        EFI_GLOBAL_VARIABLE_GUID_W,
+        payload,
+        (DWORD)size,
+        (DWORD)attributes
+    );
+    DWORD err = GetLastError();
+    free(payload);
+
+    if (!ok) {
+        set_win32_err(out_win32_err, err);
+        return map_win32_error(err);
+    }
+
+    return FW_OK;
+}
+
 void fw_free_variable(fw_variable_t *var)
 {
     if (var == NULL) {

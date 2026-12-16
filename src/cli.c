@@ -78,6 +78,43 @@ bool cli_parse_args(int argc, char *argv[], cli_options_t *out_opts)
         }
     }
 
+    if (argv != NULL && argv[1] != NULL && strcmp(argv[1], "-n") == 0) {
+        if (argc < 3 || argv[2] == NULL) {
+            out_opts->action = CLI_ACTION_ERROR;
+            snprintf(
+                out_opts->error_message,
+                sizeof(out_opts->error_message),
+                "Option -n requires a 4-digit hexadecimal boot identifier (XXXX)"
+            );
+            return false;
+        }
+
+        if (argc > 3) {
+            out_opts->action = CLI_ACTION_ERROR;
+            snprintf(
+                out_opts->error_message,
+                sizeof(out_opts->error_message),
+                "Unexpected extra argument: %s",
+                argv[3] ? argv[3] : ""
+            );
+            return false;
+        }
+
+        if (!efi_parse_boot_id_hex(argv[2], &out_opts->boot_next_id)) {
+            out_opts->action = CLI_ACTION_ERROR;
+            snprintf(
+                out_opts->error_message,
+                sizeof(out_opts->error_message),
+                "Invalid boot identifier '%s': expected 4 hexadecimal digits (e.g. 0001)",
+                argv[2]
+            );
+            return false;
+        }
+
+        out_opts->action = CLI_ACTION_SET_BOOTNEXT;
+        return true;
+    }
+
     out_opts->action = CLI_ACTION_ERROR;
     if (argv != NULL && argv[1] != NULL) {
         snprintf(
@@ -101,6 +138,7 @@ void cli_print_usage(FILE *stream, const char *prog_name)
     const char *name = (prog_name != NULL && prog_name[0] != '\0') ? prog_name : "efi4win";
     fprintf(stream, "Usage:\n");
     fprintf(stream, "  %s            Display UEFI boot variables and ordered boot entries\n", name);
+    fprintf(stream, "  %s -n XXXX    Set BootNext to 4-digit hex boot entry XXXX\n", name);
     fprintf(stream, "  %s -h|--help  Show this help message\n", name);
 }
 

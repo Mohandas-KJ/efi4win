@@ -61,6 +61,47 @@ static void test_read_u16_le(void)
     ASSERT_TRUE(!efi_read_u16_le(buf, 3u, &val));
 }
 
+static void test_encode_u16_le(void)
+{
+    uint8_t out[2] = {0};
+    ASSERT_TRUE(efi_encode_u16_le(0x1A2Bu, out, sizeof(out)));
+    ASSERT_EQ_U64(0x2Bu, out[0]);
+    ASSERT_EQ_U64(0x1Au, out[1]);
+
+    uint16_t roundtrip = 0u;
+    ASSERT_TRUE(efi_read_u16_le(out, sizeof(out), &roundtrip));
+    ASSERT_EQ_U64(0x1A2Bu, roundtrip);
+
+    ASSERT_TRUE(!efi_encode_u16_le(0x0001u, NULL, 2u));
+    ASSERT_TRUE(!efi_encode_u16_le(0x0001u, out, 1u));
+}
+
+static void test_parse_boot_id_hex(void)
+{
+    uint16_t id = 0u;
+
+    ASSERT_TRUE(efi_parse_boot_id_hex("0000", &id));
+    ASSERT_EQ_U64(0x0000u, id);
+
+    ASSERT_TRUE(efi_parse_boot_id_hex("0001", &id));
+    ASSERT_EQ_U64(0x0001u, id);
+
+    ASSERT_TRUE(efi_parse_boot_id_hex("aB3f", &id));
+    ASSERT_EQ_U64(0xAB3Fu, id);
+
+    ASSERT_TRUE(efi_parse_boot_id_hex("FFFF", &id));
+    ASSERT_EQ_U64(0xFFFFu, id);
+
+    ASSERT_TRUE(!efi_parse_boot_id_hex(NULL, &id));
+    ASSERT_TRUE(!efi_parse_boot_id_hex("0001", NULL));
+    ASSERT_TRUE(!efi_parse_boot_id_hex("", &id));
+    ASSERT_TRUE(!efi_parse_boot_id_hex("001", &id));
+    ASSERT_TRUE(!efi_parse_boot_id_hex("00001", &id));
+    ASSERT_TRUE(!efi_parse_boot_id_hex("0x01", &id));
+    ASSERT_TRUE(!efi_parse_boot_id_hex("000G", &id));
+    ASSERT_TRUE(!efi_parse_boot_id_hex(" 001", &id));
+}
+
 static void test_parse_boot_order(void)
 {
     const uint8_t order_bytes[] = {0x01, 0x00, 0x00, 0x00, 0x0A, 0x00};
@@ -246,6 +287,8 @@ static void test_malformed_load_options(void)
 int main(void)
 {
     test_read_u16_le();
+    test_encode_u16_le();
+    test_parse_boot_id_hex();
     test_parse_boot_order();
     test_valid_windows_boot_option();
     test_minimal_empty_load_option();
