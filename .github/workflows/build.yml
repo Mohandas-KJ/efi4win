@@ -36,6 +36,15 @@ jobs:
                    -DestinationPath "dist\efi4win-1.0.0-windows-x64.zip" `
                    -Force
 
+            - name: Install winget
+              uses: Cyberboss/install-winget@v1
+
+            - name: Verify winget
+              shell: pwsh
+              run: |
+                $ErrorActionPreference = "Stop"
+                winget --version
+
             - name: Install Inno Setup 7
               uses: DuckDuckStudio/setup-innosetup7@1.0.0
 
