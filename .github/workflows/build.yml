@@ -20,10 +20,37 @@ jobs:
             - name: Build CMake and File
               run: cmake --build build --config Release
 
+            - name: Create a Zip
+              shell: pwsh
+              run: |
+                $ErrorActionPreference = "Stop"
+
+                New-Item -ItemType Directory -Force -Path "dist\portable" | Out-Null
+
+                Copy-Item "build\Release\efi4win.exe" "dist\portable\"
+                Copy-Item "README.md" "dist\portable\"
+                Copy-Item "LICENSE" "dist\portable\"
+
+                Compress-Archive `
+                   -Path "dist\portable\*" `
+                   -DestinationPath "dist\efi4win-1.0.0-windows-x64.zip" `
+                   -Force
+
+            - name: Install Inno Setup 7
+              uses: DuckDuckStudio/setup-innosetup7@1.0.0
+
+            - name: Create Inno efi4win setup
+              shell: pwsh
+              run: |
+                $ErrorActionPreference = "Stop"
+                iscc "installer\efi4win.iss"
+
             - name: Publish artifact
               uses: actions/upload-artifact@v4
               with:
-                name: efi4win-windows-x64
-                path: build/Release/efi4win.exe
+                name: efi4win-windows-packages
+                path: |
+                  dist/efi4win-1.0.0-windows-x64.zip
+                  dist/efi4win-1.0.0-setup.exe
                 if-no-files-found: error
                 retention-days: 14
