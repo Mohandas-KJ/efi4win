@@ -4,6 +4,11 @@ on:
     push: 
         branches: 
             - main
+        tags:
+            - "v*.*.*"
+
+permissions:
+  contents: write
 
 jobs:
     build:
@@ -53,6 +58,16 @@ jobs:
               run: |
                 $ErrorActionPreference = "Stop"
                 iscc "installer\efi4win.iss"
+
+            - name: Publish GitHub Release
+              if: startsWith(github.ref, 'refs/tags/')
+              uses: softprops/action-gh-release@v3
+              with:
+                name: efi4win ${{ github.ref_name }}
+                generate_release_notes: true
+                files: |
+                  dist/efi4win-1.0.0-windows-x64.zip
+                  dist/efi4win-1.0.0-setup.exe
 
             - name: Publish artifact
               uses: actions/upload-artifact@v4
